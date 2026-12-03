@@ -1,6 +1,5 @@
-import * as THREE from "https://esm.sh/three@0.160.0";
-import { GLTFLoader } from "https://esm.sh/three@0.160.0/examples/jsm/loaders/GLTFLoader.js";
-
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 const loading = document.getElementById("loading");
 const errorMessage = document.getElementById("errorMessage");
 const startButton = document.getElementById("startButton");
@@ -30,7 +29,7 @@ try {
   const moonLight = new THREE.DirectionalLight("#ffe0ad", 3);
   moonLight.position.set(-5, 9, 7);
   moonLight.castShadow = true;
-  moonLight.shadow.mapSize.set(2048, 2048);
+  moonLight.shadow.mapSize.set(1024, 1024);
   scene.add(moonLight);
 
   const entranceLight = new THREE.PointLight("#e7a95c", 35, 13);
