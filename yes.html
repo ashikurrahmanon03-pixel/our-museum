@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Special Surprise For You ♡</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #120c09;
+      color: #fff0d8;
+      font-family: Georgia, serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    #messageScreen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, #2a1b12 0%, #0f0906 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      z-index: 20;
+      transition: opacity 1.2s ease, transform 1.2s ease;
+    }
+
+    .love-card {
+      max-width: 650px;
+      padding: 45px 35px;
+      text-align: center;
+      background: rgba(28, 19, 13, 0.9);
+      border: 1.5px solid rgba(215, 183, 126, 0.75);
+      border-radius: 22px;
+      box-shadow: 0 0 50px rgba(232, 189, 117, 0.25);
+      animation: cardEntrance 1.3s ease forwards;
+    }
+
+    .sub-tag {
+      font-size: 13px;
+      letter-spacing: 4px;
+      color: #d7b77e;
+      margin-bottom: 14px;
+      text-transform: uppercase;
+    }
+
+    .love-card h1 {
+      font-size: clamp(28px, 4.8vw, 46px);
+      color: #fff0d8;
+      text-shadow: 0 0 20px rgba(232, 189, 117, 0.6);
+      margin-bottom: 20px;
+    }
+
+    .love-card p {
+      font-size: clamp(16px, 2.2vw, 20px);
+      line-height: 1.8;
+      color: #f2dec0;
+      margin-bottom: 32px;
+    }
+
+    #openSurpriseBtn {
+      padding: 16px 38px;
+      font-family: Georgia, serif;
+      font-size: clamp(17px, 2.3vw, 21px);
+      font-weight: bold;
+      letter-spacing: 2px;
+      color: #1c130d;
+      background: linear-gradient(135deg, #f3d299 0%, #d49b4e 100%);
+      border: 2px solid #fff0d8;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 0 25px rgba(232, 189, 117, 0.7);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    #openSurpriseBtn:hover {
+      transform: scale(1.06);
+      box-shadow: 0 0 40px rgba(255, 240, 216, 1);
+    }
+
+    #portraitScreen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, #1e1510 0%, #0a0705 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1.5s ease;
+    }
+
+    canvas {
+      max-width: 94vw;
+      max-height: 74vh;
+      border-radius: 14px;
+      border: 2px solid rgba(215, 183, 126, 0.6);
+      box-shadow: 0 12px 45px rgba(0, 0, 0, 0.65);
+    }
+
+    .bottom-caption {
+      margin-top: 10px;
+      font-size: 14px;
+      letter-spacing: 2px;
+      color: #e7c98f;
+      text-align: center;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 12px;
+    }
+
+    #downloadArtBtn {
+      padding: 10px 24px;
+      font-family: Georgia, serif;
+      font-size: 13px;
+      font-weight: bold;
+      letter-spacing: 1.5px;
+      color: #1c130d;
+      background: linear-gradient(135deg, #f3d299 0%, #d49b4e 100%);
+      border: 1.5px solid #fff0d8;
+      border-radius: 30px;
+      cursor: pointer;
+      box-shadow: 0 0 18px rgba(232, 189, 117, 0.5);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    #openLetterBtn {
+      padding: 10px 24px;
+      font-family: Georgia, serif;
+      font-size: 13px;
+      font-weight: bold;
+      letter-spacing: 1.5px;
+      color: #fff0d8;
+      background: rgba(45, 30, 20, 0.9);
+      border: 1.5px solid #d7b77e;
+      border-radius: 30px;
+      cursor: pointer;
+      box-shadow: 0 0 15px rgba(215, 183, 126, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    #downloadArtBtn:hover, #openLetterBtn:hover {
+      transform: scale(1.05);
+    }
+
+    /* বাংলা লাভ লেটার পপ-আপ */
+    #letterModal {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 7, 5, 0.88);
+      backdrop-filter: blur(6px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease;
+    }
+
+    .letter-paper {
+      max-width: 620px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 36px 28px;
+      background: linear-gradient(145deg, #fbf6ed 0%, #f2e5d0 100%);
+      color: #2c1e16;
+      border: 2px solid #c99b56;
+      border-radius: 18px;
+      box-shadow: 0 15px 50px rgba(0, 0, 0, 0.75);
+      text-align: center;
+      font-family: 'Noto Serif Bengali', Georgia, serif;
+    }
+
+    @keyframes cardEntrance {
+      from { opacity: 0; transform: translateY(30px) scale(0.94); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- প্রথম স্ক্রিন: লাভ মেসেজ -->
+  <div id="messageScreen">
+    <div class="love-card">
+      <div class="sub-tag">FOR THE LOVE OF MY LIFE</div>
+      <h1>I Have Something Special For You</h1>
+      <p>
+        Every single word I could ever write is made of you. You are the art my heart never stops admiring, 
+        the smile that lights up my darkest days, and the forever I always dreamed of.
+      </p>
+      <button id="openSurpriseBtn">Open Your Surprise ❤️</button>
+    </div>
+  </div>
+
+  <!-- দ্বিতীয় স্ক্রিন: জীবন্ত স্কেচ টেক্সট পোর্ট্রেট -->
+  <div id="portraitScreen">
+    <canvas id="portraitCanvas"></canvas>
+    <div class="bottom-caption">Every single line is written with my love for you ♡</div>
+    <div class="btn-row">
+      <button id="downloadArtBtn">Download This Art ♡</button>
+      <button id="openLetterBtn">Read My Letter ♡</button>
+    </div>
+  </div>
+
+  <!-- তৃতীয় অংশ: বাংলায় আবেগঘন লাভ লেটার -->
+  <div id="letterModal">
+    <div class="letter-paper">
+      <div style="font-size: 13px; letter-spacing: 3px; color: #9c6f2e; margin-bottom: 8px;">
+        আমার হৃদয়ের কথা
+      </div>
+      <h2 style="font-size: clamp(24px, 4vw, 32px); color: #3d2618; margin-bottom: 18px;">
+        প্রিয় নুসরাত,
+      </h2>
+      <p style="font-size: clamp(16px, 2.2vw, 19px); line-height: 1.95; color: #38251a; text-align: justify; margin-bottom: 22px;">
+        তোমার সাথে পরিচয় হওয়ার পর থেকে আমার জীবনের প্রতিটি সাধারণ দিন যেন এক একটি সুন্দর গল্পে পরিণত হয়েছে। 
+        তুমি পাশে থাকলে নীরবতাও অনেক মধুর লাগে, আর তোমার এক চিলতে হাসি আমার সব ক্লান্তি নিমিষেই দূর করে দেয়।<br><br>
+        আমি শুধু কিছু সুন্দর মুহূর্ত নয়, বরং আমার পুরোটা জীবন তোমার হাত ধরে কাটাতে চাই। 
+        সুখে-দুঃখে, হাসি-কান্নায় আজীবন তোমার ছায়া হয়ে পাশে থাকতে চাই। আমাকে তোমার জীবনের সঙ্গী করে নেওয়ার জন্য অসংখ্য ভালোবাসা।
+      </p>
+      <div style="font-size: 18px; font-weight: bold; color: #8c5d23; margin-bottom: 24px;">
+        ইতি, তোমারই আশিক ♡
+      </div>
+      <button id="closeLetterBtn" style="
+        padding: 10px 28px;
+        font-family: Georgia, serif;
+        font-size: 14px;
+        font-weight: bold;
+        color: #fff0d8;
+        background: #3d2618;
+        border: 1.5px solid #c99b56;
+        border-radius: 25px;
+        cursor: pointer;
+      ">Close Letter</button>
+    </div>
+  </div>
+
+  <script>
+    const messageScreen = document.getElementById("messageScreen");
+    const portraitScreen = document.getElementById("portraitScreen");
+    const openBtn = document.getElementById("openSurpriseBtn");
+    const canvas = document.getElementById("portraitCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const img = new Image();
+    img.src = "./assets/nusrat.png";
+
+    const loveWords = "ASHIQ♡NUSRAT•FOREVER•MYLOVE•ALWAYS•SOULMATE•BEAUTIFUL•";
+    let particles = [];
+    let animationStarted = false;
+    let startTime = 0;
+    let baseSketchCanvas = null;
+
+    // রোমান্টিক পিয়ানো মেলোডি
+    function startRomanticPiano() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const audioCtx = new AudioCtx();
+
+      const melodyNotes = [
+        261.63, 329.63, 392.00, 523.25,
+        220.00, 261.63, 329.63, 493.88,
+        174.61, 220.00, 261.63, 349.23,
+        196.00, 246.94, 293.66, 392.00
+      ];
+
+      let step = 0;
+      function playNextNote() {
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(melodyNotes[step % melodyNotes.length], now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.06, now + 0.15);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.8);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(now);
+        osc.stop(now + 1.85);
+        step++;
+      }
+
+      playNextNote();
+      setInterval(playNextNote, 850);
+    }
+
+    // পোর্ট্রেট ডাউনলোড বাটন
+    document.getElementById("downloadArtBtn").addEventListener("click", () => {
+      const link = document.createElement("a");
+      link.download = "Ashiq_Loves_Nusrat_Portrait.png";
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    });
+
+    // বাংলা লাভ লেটার খোলা ও বন্ধ করা
+    const letterModal = document.getElementById("letterModal");
+    document.getElementById("openLetterBtn").addEventListener("click", () => {
+      letterModal.style.opacity = "1";
+      letterModal.style.pointerEvents = "auto";
+    });
+    document.getElementById("closeLetterBtn").addEventListener("click", () => {
+      letterModal.style.opacity = "0";
+      letterModal.style.pointerEvents = "none";
+    });
+    function preparePortrait() {
+      const maxH = Math.min(window.innerHeight * 0.74, 780);
+      const ratio = img.width / img.height;
+      canvas.height = Math.floor(maxH);
+      canvas.width = Math.floor(maxH * ratio);
+
+      baseSketchCanvas = document.createElement("canvas");
+      baseSketchCanvas.width = canvas.width;
+      baseSketchCanvas.height = canvas.height;
+      const baseCtx = baseSketchCanvas.getContext("2d");
+      baseCtx.fillStyle = "#fbf7f0";
+      baseCtx.fillRect(0, 0, canvas.width, canvas.height);
+      baseCtx.filter = "contrast(122%) sepia(18%)";
+      baseCtx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      baseCtx.filter = "none";
+
+      const offCanvas = document.createElement("canvas");
+      offCanvas.width = canvas.width;
+      offCanvas.height = canvas.height;
+      const offCtx = offCanvas.getContext("2d");
+      offCtx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+      const imgData = offCtx.getImageData(0, 0, canvas.width, canvas.height).data;
+      const step = 3;
+      particles = [];
+      let charIndex = 0;
+
+      for (let y = 0; y < canvas.height; y += step) {
+        for (let x = 0; x < canvas.width; x += step) {
+          const i = (y * canvas.width + x) * 4;
+          const brightness = (imgData[i] + imgData[i + 1] + imgData[i + 2]) / 3;
+          const darkness = 255 - brightness;
+
+          if (darkness > 18) {
+            const char = loveWords[charIndex % loveWords.length];
+            charIndex++;
+
+            const angle = Math.random() * Math.PI * 2;
+            const dist = Math.random() * 420 + 120;
+
+            const isGold = darkness > 30 && darkness < 130 && (x + y) % 3 === 0;
+            const alpha = Math.min(1, Math.pow(darkness / 175, 1.15) + 0.18);
+
+            particles.push({
+              targetX: x,
+              targetY: y,
+              startX: x + Math.cos(angle) * dist,
+              startY: y + Math.sin(angle) * dist,
+              char,
+              alpha,
+              isGold
+            });
+          }
+        }
+      }
+    }
+
+    function renderLoop(now) {
+      if (!animationStarted) return;
+
+      const elapsed = (now - startTime) / 1000;
+      const assembleProgress = Math.min(elapsed / 2.5, 1);
+      const ease = 1 - Math.pow(1 - assembleProgress, 3);
+
+      ctx.fillStyle = "#fbf7f0";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      if (assembleProgress > 0.45 && baseSketchCanvas) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(0.68, (assembleProgress - 0.45) * 1.25);
+        ctx.drawImage(baseSketchCanvas, 0, 0);
+        ctx.restore();
+      }
+
+      ctx.font = "bold 4px monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        const drawX = p.startX + (p.targetX - p.startX) * ease;
+        const drawY = p.startY + (p.targetY - p.startY) * ease;
+
+        ctx.fillStyle = p.isGold
+          ? `rgba(196, 138, 44, ${p.alpha})`
+          : `rgba(26, 18, 14, ${p.alpha})`;
+
+        ctx.fillText(p.char, drawX, drawY);
+      }
+
+      if (assembleProgress < 1) {
+        requestAnimationFrame(renderLoop);
+      }
+    }
+
+    openBtn.addEventListener("click", () => {
+      startRomanticPiano();
+
+      messageScreen.style.opacity = "0";
+      messageScreen.style.transform = "scale(1.05)";
+      setTimeout(() => {
+        messageScreen.style.display = "none";
+        portraitScreen.style.opacity = "1";
+        portraitScreen.style.pointerEvents = "auto";
+
+        const startPortrait = () => {
+          preparePortrait();
+          animationStarted = true;
+          startTime = performance.now();
+          requestAnimationFrame(renderLoop);
+        };
+
+        if (img.complete) {
+          startPortrait();
+        } else {
+          img.onload = startPortrait;
+        }
+      }, 900);
+    });
+  </script>
+</body>
+</html>
